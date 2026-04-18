@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHATSTH - TH SYSTEM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --wa-bg: #0b141a;
+            --wa-panel: #202c33;
+            --wa-input: #2a3942;
+            --wa-green: #00a884;
+            --wa-msg-me: #005c4b;
+            --wa-msg-them: #202c33;
+        }
+
+        body { background-color: #111b21; color: #e9edef; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+        
+        /* Wallpaper do Zap */
+        .chat-wallpaper {
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            background-blend-mode: overlay;
+            background-color: #0b141a;
+            opacity: 0.4;
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 0;
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #374045; }
+
+        .msg-shadow { box-shadow: 0 1px 0.5px rgba(0,0,0,0.13); }
+        
+        #login-screen { background: #111b21; z-index: 1000; }
+        .neon-th { color: #00ff00; text-shadow: 0 0 10px #00ff00; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <div id="login-screen" class="fixed inset-0 flex flex-col items-center justify-center p-6">
+        <div class="mb-8 text-center">
+            <div class="w-20 h-20 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-green-500/20">
+                <i class="fab fa-whatsapp text-5xl text-white"></i>
+            </div>
+            <h1 class="text-3xl font-bold neon-th">WHATSTH</h1>
+            <p class="text-gray-400 text-sm mt-2">By Matheus da Silva Araujo</p>
+        </div>
+        <div class="w-full max-w-xs space-y-4">
+            <input type="text" id="my-nick" placeholder="Digite seu Nick para entrar..." class="w-full bg-[#2a3942] border-none p-4 rounded-lg focus:ring-2 focus:ring-green-500 outline-none">
+            <button onclick="iniciarApp()" class="w-full bg-[#00a884] hover:bg-[#008f70] text-black font-bold py-3 rounded-lg transition uppercase tracking-wider">Entrar</button>
+        </div>
+    </div>
+
+    <div class="flex w-full h-full">
+        
+        <div class="w-full md:w-[400px] flex flex-col border-r border-[#313d45] bg-[#111b21]">
+            <div class="h-[60px] bg-[#202c33] flex items-center justify-between px-4">
+                <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center overflow-hidden border border-gray-500">
+                    <i class="fas fa-user text-2xl mt-2"></i>
+                </div>
+                <div class="flex space-x-5 text-[#aebac1] text-lg">
+                    <i class="fas fa-circle-notch cursor-pointer"></i>
+                    <i class="fas fa-plus cursor-pointer" onclick="adicionarNovoContato()" title="Adicionar Nick"></i>
+                    <i class="fas fa-ellipsis-v cursor-pointer"></i>
+                </div>
+            </div>
+
+            <div class="p-2 bg-[#111b21]">
+                <div class="bg-[#202c33] flex items-center px-4 py-1.5 rounded-lg">
+                    <i class="fas fa-search text-[#8696a0] text-sm mr-4"></i>
+                    <input type="text" placeholder="Pesquisar ou começar uma nova conversa" class="bg-transparent border-none text-sm w-full outline-none placeholder-[#8696a0]">
+                </div>
+            </div>
+
+            <div id="lista-contatos" class="flex-1 overflow-y-auto custom-scroll">
+                </div>
+
+            <div class="p-2 text-center text-[10px] text-gray-600 border-t border-[#313d45]">
+                Developed by Matheus da Silva Araujo - TH SYSTEM © 2026
+            </div>
+        </div>
+
+        <div id="chat-vazio" class="hidden md:flex flex-1 flex-col items-center justify-center bg-[#222e35] border-b-4 border-[#00a884]">
+            <div class="text-center">
+                <i class="fab fa-whatsapp text-8xl text-[#313d45]"></i>
+                <h2 class="text-2xl font-light text-[#e9edef] mt-6">WHATSTH Web</h2>
+                <p class="text-[#8696a0] mt-2 text-sm">Envie e receba mensagens usando seu Nick.<br>Sistema TH SYSTEM integrado.</p>
+            </div>
+        </div>
+
+        <div id="chat-ativo" class="hidden flex-1 flex-col relative">
+            <div class="h-[60px] bg-[#202c33] flex items-center justify-between px-4 z-10">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-green-900 flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <p id="nome-contato-ativo" class="font-medium text-[#e9edef]">Nick</p>
+                        <p class="text-[12px] text-[#8696a0]">visto por último hoje às...</p>
+                    </div>
+                </div>
+                <div class="flex space-x-6 text-[#aebac1]">
+                    <i class="fas fa-search cursor-pointer"></i>
+                    <i class="fas fa-ellipsis-v cursor-pointer"></i>
+                </div>
+            </div>
+
+            <div class="flex-1 relative overflow-hidden">
+                <div class="chat-wallpaper"></div>
+                <div id="container-mensagens" class="relative z-10 h-full overflow-y-auto p-10 flex flex-col space-y-2 custom-scroll">
+                    </div>
+            </div>
+
+            <div class="min-h-[62px] bg-[#202c33] flex items-center px-4 py-2 space-x-4 z-10">
+                <div class="flex space-x-4 text-[#aebac1] text-xl">
+                    <i class="far fa-smile cursor-pointer"></i>
+                    <i class="fas fa-plus cursor-pointer"></i>
+                </div>
+                <input type="text" id="campo-msg" placeholder="Digite uma mensagem" class="flex-1 bg-[#2a3942] py-2.5 px-4 rounded-lg outline-none text-[#d1d7db]">
+                <button onclick="enviarMensagem()" class="text-[#8696a0] hover:text-green-500 transition">
+                    <i class="fas fa-paper-plane text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded, serverTimestamp } 
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = { databaseURL: "https://th-system-database-default-rtdb.firebaseio.com/" };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let meuNick = "";
+        let nickDestino = "";
+
+        window.iniciarApp = () => {
+            const nick = document.getElementById('my-nick').value.trim();
+            if(!nick) return alert("Insira seu Nick, Matheus!");
+            meuNick = nick;
+            document.getElementById('login-screen').classList.add('hidden');
+        };
+
+        window.adicionarNovoContato = () => {
+            const nome = prompt("Digite o NICK da pessoa que deseja adicionar:");
+            if(!nome) return;
+            
+            const lista = document.getElementById('lista-contatos');
+            const item = document.createElement('div');
+            item.className = "flex items-center p-3 cursor-pointer hover:bg-[#202c33] transition border-b border-[#202c33]";
+            item.innerHTML = `
+                <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center mr-3 shrink-0"><i class="fas fa-user"></i></div>
+                <div class="flex-1 border-b border-gray-800/50 pb-2">
+                    <div class="flex justify-between"><span class="font-medium">${nome}</span><span class="text-[12px] text-[#8696a0]">12:00</span></div>
+                    <div class="text-sm text-[#8696a0] truncate">Clique para conversar</div>
+                </div>
+            `;
+            item.onclick = () => abrirChat(nome);
+            lista.appendChild(item);
+        };
+
+        window.abrirChat = (nome) => {
+            nickDestino = nome;
+            document.getElementById('chat-vazio').classList.add('hidden');
+            document.getElementById('chat-ativo').classList.remove('hidden');
+            document.getElementById('nome-contato-ativo').innerText = nome;
+            document.getElementById('container-mensagens').innerHTML = "";
+            escutarMensagens();
+        };
+
+        window.enviarMensagem = () => {
+            const texto = document.getElementById('campo-msg').value;
+            if(!texto || !nickDestino) return;
+
+            const chatId = [meuNick, nickDestino].sort().join("---");
+            push(ref(db, 'whatsth_chats/' + chatId), {
+                de: meuNick,
+                texto: texto,
+                time: serverTimestamp()
+            });
+            document.getElementById('campo-msg').value = "";
+        };
+
+        function escutarMensagens() {
+            const chatId = [meuNick, nickDestino].sort().join("---");
+            onChildAdded(ref(db, 'whatsth_chats/' + chatId), (snapshot) => {
+                const m = snapshot.val();
+                const container = document.getElementById('container-mensagens');
+                const div = document.createElement('div');
+                
+                const eMeu = m.de === meuNick;
+                div.className = `max-w-[65%] p-2 px-3 rounded-lg text-sm msg-shadow relative ${eMeu ? 'bg-[#005c4b] self-end rounded-tr-none' : 'bg-[#202c33] self-start rounded-tl-none'}`;
+                
+                div.innerHTML = `
+                    <p class="pr-8">${m.texto}</p>
+                    <span class="text-[10px] text-[#8696a0] absolute bottom-1 right-2 flex items-center">
+                        ${new Date(m.time).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                        ${eMeu ? '<i class="fas fa-check-double ml-1 text-[#53bdeb]"></i>' : ''}
+                    </span>
+                `;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+    </script>
+</body>
+</html>
